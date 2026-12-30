@@ -1,0 +1,314 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitive helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isOwner(userId) && request.auth.token.email_verified == true;
+    }
+
+    function isValidDateString(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isCurrency(val) {
+      return val is string && val in ['USD', 'GHS', 'EUR'];
+    }
+
+    function isChannel(val) {
+      return val is string && val in ['YouTube', 'TikTok', 'Instagram'];
+    }
+
+    // Validation Blueprint: UserProfile
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'email', 'displayName', 'defaultCurrency',
+          'taxPct', 'mgrPct', 'transferOffsetUSD', 'onboardingCompleted',
+          'payoutConnected', 'payoutRailLabel', 'seededDemo', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'email', 'displayName', 'defaultCurrency',
+          'taxPct', 'mgrPct', 'transferOffsetUSD', 'onboardingCompleted',
+          'payoutConnected', 'payoutRailLabel', 'seededDemo', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        isCurrency(data.defaultCurrency) &&
+        data.taxPct is number && data.taxPct >= 0 && data.taxPct <= 40 &&
+        data.mgrPct is number && data.mgrPct >= 0 && data.mgrPct <= 25 &&
+        data.transferOffsetUSD is number && data.transferOffsetUSD >= 0 && data.transferOffsetUSD <= 100000000 &&
+        data.onboardingCompleted is bool &&
+        data.payoutConnected is bool &&
+        data.payoutRailLabel is string && data.payoutRailLabel.size() >= 1 && data.payoutRailLabel.size() <= 80 &&
+        data.seededDemo is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: BrandDeal
+    function isValidBrandDeal(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'invoiceNo', 'brand', 'campaign', 'amountUSD', 'stage',
+          'terms', 'payoutDate', 'channel', 'views', 'deliverables', 'milestones',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'invoiceNo', 'brand', 'campaign', 'amountUSD', 'stage',
+          'terms', 'payoutDate', 'channel', 'views', 'deliverables', 'milestones',
+          'invoiceDetails', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.invoiceNo is string && data.invoiceNo.size() >= 1 && data.invoiceNo.size() <= 40 &&
+        data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 80 &&
+        data.campaign is string && data.campaign.size() >= 1 && data.campaign.size() <= 120 &&
+        data.amountUSD is number && data.amountUSD > 0 && data.amountUSD <= 10000000 &&
+        data.stage is string && data.stage in ['pitch', 'contract', 'deliverable', 'invoiced', 'settled', 'overdue'] &&
+        data.terms is string && data.terms in ['Net 15', 'Net 30', 'Net 60'] &&
+        isValidDateString(data.payoutDate) &&
+        isChannel(data.channel) &&
+        data.views is string && data.views.size() <= 32 &&
+        data.deliverables is list && data.deliverables.size() <= 30 &&
+        (data.deliverables.size() == 0 || data.deliverables[0] is map) &&
+        data.milestones is list && data.milestones.size() <= 15 &&
+        (data.milestones.size() == 0 || data.milestones[0] is map) &&
+        (!('invoiceDetails' in data) || (
+          data.invoiceDetails is map &&
+          data.invoiceDetails.lineItems is list &&
+          data.invoiceDetails.lineItems.size() <= 40 &&
+          data.invoiceDetails.taxRatePct is number &&
+          data.invoiceDetails.taxRatePct >= 0 &&
+          data.invoiceDetails.taxRatePct <= 30 &&
+          data.invoiceDetails.discountUSD is number &&
+          data.invoiceDetails.discountUSD >= 0
+        )) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: LedgerEntry (immutable after creation)
+    function isValidLedgerEntry(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'kind', 'bucket', 'direction', 'amountUSD',
+          'amountMinor', 'description', 'entryDate', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'kind', 'bucket', 'direction', 'amountUSD',
+          'amountMinor', 'description', 'reference', 'dealId', 'entryDate', 'createdAt'
+        ]) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.kind is string && data.kind in ['settlement', 'tax_split', 'manager_split', 'transfer', 'expense', 'retainer'] &&
+        data.bucket is string && data.bucket in ['OPERATING', 'TAX_RESERVE', 'COMMISSION_ESCROW', 'EXTERNAL_BANK'] &&
+        data.direction is string && data.direction in ['credit', 'debit'] &&
+        data.amountUSD is number && data.amountUSD > 0 && data.amountUSD <= 10000000 &&
+        data.amountMinor is number && data.amountMinor > 0 && data.amountMinor <= 1000000000 &&
+        data.description is string && data.description.size() >= 1 && data.description.size() <= 180 &&
+        (!('reference' in data) || (data.reference is string && data.reference.size() <= 60)) &&
+        (!('dealId' in data) || (data.dealId is string && data.dealId.size() <= 128)) &&
+        data.entryDate is string && data.entryDate.size() >= 1 && data.entryDate.size() <= 40 &&
+        data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: OperatingExpense
+    function isValidExpense(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'vendor', 'category', 'amountUSD', 'expenseDate',
+          'notes', 'deductible', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'vendor', 'category', 'amountUSD', 'expenseDate',
+          'notes', 'deductible', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.vendor is string && data.vendor.size() >= 1 && data.vendor.size() <= 80 &&
+        data.category is string && data.category in ['Software', 'Production', 'Gear', 'Marketing', 'Contractors', 'Travel', 'Other'] &&
+        data.amountUSD is number && data.amountUSD > 0 && data.amountUSD <= 1000000 &&
+        isValidDateString(data.expenseDate) &&
+        data.notes is string && data.notes.size() <= 200 &&
+        data.deductible is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: RecurringRetainer
+    function isValidRetainer(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'brand', 'title', 'amountUSD', 'cadence',
+          'channel', 'nextBillingDate', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'brand', 'title', 'amountUSD', 'cadence',
+          'channel', 'nextBillingDate', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 80 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.amountUSD is number && data.amountUSD > 0 && data.amountUSD <= 1000000 &&
+        data.cadence is string && data.cadence in ['monthly', 'quarterly'] &&
+        isChannel(data.channel) &&
+        isValidDateString(data.nextBillingDate) &&
+        data.status is string && data.status in ['active', 'paused'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: PlatformMetric
+    function isValidPlatformMetric(data, userId, platformId) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'followers', 'delta', 'engagement', 'views', 'connected', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'name', 'followers', 'delta', 'engagement', 'views', 'connected', 'updatedAt'
+        ]) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        isChannel(data.name) &&
+        data.name == platformId &&
+        data.followers is string && data.followers.size() <= 40 &&
+        data.delta is string && data.delta.size() <= 20 &&
+        data.engagement is string && data.engagement.size() <= 20 &&
+        data.views is string && data.views.size() <= 20 &&
+        data.connected is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    // Private Creator Root Profile
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) && isVerifiedOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isVerifiedOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'displayName', 'defaultCurrency', 'taxPct', 'mgrPct',
+          'transferOffsetUSD', 'onboardingCompleted', 'payoutConnected',
+          'payoutRailLabel', 'seededDemo', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isVerifiedOwner(userId);
+
+      // Subcollection: Brand Deals
+      match /deals/{dealId} {
+        allow get: if isValidId(userId) && isValidId(dealId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(dealId) && isVerifiedOwner(userId) &&
+          isValidBrandDeal(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(dealId) && isVerifiedOwner(userId) &&
+          isValidBrandDeal(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'invoiceNo', 'brand', 'campaign', 'amountUSD', 'stage',
+            'terms', 'payoutDate', 'channel', 'views', 'deliverables',
+            'milestones', 'invoiceDetails', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(dealId) && isVerifiedOwner(userId);
+      }
+
+      // Subcollection: Immutable Ledger Entries
+      match /ledger/{entryId} {
+        allow get: if isValidId(userId) && isValidId(entryId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(entryId) && isVerifiedOwner(userId) &&
+          isValidLedgerEntry(incoming(), userId) &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(entryId) && isVerifiedOwner(userId);
+      }
+
+      // Subcollection: Operating Expenses
+      match /expenses/{expenseId} {
+        allow get: if isValidId(userId) && isValidId(expenseId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(expenseId) && isVerifiedOwner(userId) &&
+          isValidExpense(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(expenseId) && isVerifiedOwner(userId) &&
+          isValidExpense(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'vendor', 'category', 'amountUSD', 'expenseDate', 'notes', 'deductible', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(expenseId) && isVerifiedOwner(userId);
+      }
+
+      // Subcollection: Recurring Retainers
+      match /retainers/{retainerId} {
+        allow get: if isValidId(userId) && isValidId(retainerId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(retainerId) && isVerifiedOwner(userId) &&
+          isValidRetainer(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(retainerId) && isVerifiedOwner(userId) &&
+          isValidRetainer(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'brand', 'title', 'amountUSD', 'cadence', 'channel',
+            'nextBillingDate', 'status', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(retainerId) && isVerifiedOwner(userId);
+      }
+
+      // Subcollection: Social Platform Telemetry
+      match /platforms/{platformId} {
+        allow get: if isValidId(userId) && isValidId(platformId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(platformId) && isVerifiedOwner(userId) &&
+          isValidPlatformMetric(incoming(), userId, platformId) &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(platformId) && isVerifiedOwner(userId) &&
+          isValidPlatformMetric(incoming(), userId, platformId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().name == existing().name &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'followers', 'delta', 'engagement', 'views', 'connected', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(platformId) && isVerifiedOwner(userId);
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Jutes — Creator Financial OS",
+  "description": "A creator financial operating system uniting brand sponsorship pipelines, Net-15/30/60 payout tracking, automated tax and commission splits, and cross-platform audience attribution.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,203 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Creator account profile, default currency, split rules, and onboarding state.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "defaultCurrency": { "type": "string", "enum": ["USD", "GHS", "EUR"] },
+        "taxPct": { "type": "number" },
+        "mgrPct": { "type": "number" },
+        "transferOffsetUSD": { "type": "number" },
+        "onboardingCompleted": { "type": "boolean" },
+        "payoutConnected": { "type": "boolean" },
+        "payoutRailLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "seededDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "email",
+        "displayName",
+        "defaultCurrency",
+        "taxPct",
+        "mgrPct",
+        "transferOffsetUSD",
+        "onboardingCompleted",
+        "payoutConnected",
+        "payoutRailLabel",
+        "seededDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BrandDeal": {
+      "title": "BrandDeal",
+      "description": "Brand sponsorship deal with deliverables and milestone tranches.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceNo": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "brand": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "campaign": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "amountUSD": { "type": "number" },
+        "stage": { "type": "string", "enum": ["pitch", "contract", "deliverable", "invoiced", "settled", "overdue"] },
+        "terms": { "type": "string", "enum": ["Net 15", "Net 30", "Net 60"] },
+        "payoutDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "channel": { "type": "string", "enum": ["YouTube", "TikTok", "Instagram"] },
+        "views": { "type": "string", "maxLength": 32 },
+        "deliverables": { "type": "array" },
+        "milestones": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "invoiceNo",
+        "brand",
+        "campaign",
+        "amountUSD",
+        "stage",
+        "terms",
+        "payoutDate",
+        "channel",
+        "views",
+        "deliverables",
+        "milestones",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Immutable double-entry ledger journal record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["settlement", "tax_split", "manager_split", "transfer", "expense", "retainer"] },
+        "bucket": { "type": "string", "enum": ["OPERATING", "TAX_RESERVE", "COMMISSION_ESCROW", "EXTERNAL_BANK"] },
+        "direction": { "type": "string", "enum": ["credit", "debit"] },
+        "amountUSD": { "type": "number" },
+        "amountMinor": { "type": "number" },
+        "description": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "reference": { "type": "string", "maxLength": 60 },
+        "dealId": { "type": "string", "maxLength": 128 },
+        "entryDate": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "kind",
+        "bucket",
+        "direction",
+        "amountUSD",
+        "amountMinor",
+        "description",
+        "entryDate",
+        "createdAt"
+      ]
+    },
+    "OperatingExpense": {
+      "title": "OperatingExpense",
+      "description": "Creator operating expense record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vendor": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "type": "string", "enum": ["Software", "Production", "Gear", "Marketing", "Contractors", "Travel", "Other"] },
+        "amountUSD": { "type": "number" },
+        "expenseDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "notes": { "type": "string", "maxLength": 200 },
+        "deductible": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "vendor",
+        "category",
+        "amountUSD",
+        "expenseDate",
+        "notes",
+        "deductible",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RecurringRetainer": {
+      "title": "RecurringRetainer",
+      "description": "Recurring monthly or quarterly creator brand retainer.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "brand": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "amountUSD": { "type": "number" },
+        "cadence": { "type": "string", "enum": ["monthly", "quarterly"] },
+        "channel": { "type": "string", "enum": ["YouTube", "TikTok", "Instagram"] },
+        "nextBillingDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "status": { "type": "string", "enum": ["active", "paused"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "brand",
+        "title",
+        "amountUSD",
+        "cadence",
+        "channel",
+        "nextBillingDate",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlatformMetric": {
+      "title": "PlatformMetric",
+      "description": "Connected social platform attribution metadata.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "enum": ["YouTube", "TikTok", "Instagram"] },
+        "followers": { "type": "string", "maxLength": 40 },
+        "delta": { "type": "string", "maxLength": 20 },
+        "engagement": { "type": "string", "maxLength": 20 },
+        "views": { "type": "string", "maxLength": 20 },
+        "connected": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "followers", "delta", "engagement", "views", "connected", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private creator profile, currency, split settings, and onboarding flags."
+    },
+    "/users/{userId}/deals/{dealId}": {
+      "schema": { "$ref": "#/entities/BrandDeal" },
+      "description": "Creator sponsorship deals."
+    },
+    "/users/{userId}/ledger/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntry" },
+      "description": "Immutable double-entry ledger entries."
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/OperatingExpense" },
+      "description": "Operating expenses logged by the creator."
+    },
+    "/users/{userId}/retainers/{retainerId}": {
+      "schema": { "$ref": "#/entities/RecurringRetainer" },
+      "description": "Recurring retainers managed by the creator."
+    },
+    "/users/{userId}/platforms/{platformId}": {
+      "schema": { "$ref": "#/entities/PlatformMetric" },
+      "description": "Connected social platform attribution records."
+    }
+  }
+}

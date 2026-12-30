@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jutes — Creator Financial OS</title>
+
+  <!-- Google Fonts: Fraunces, Manrope, DotGothic16, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fraunces', 'Manrope', 'sans-serif'],
+            sans: ['Manrope', 'sans-serif'],
+            dot: ['DotGothic16', 'JetBrains Mono', 'monospace'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            obsidian: {
+              950: '#070709',
+              900: '#101014',
+              850: '#16161C',
+              800: '#1E1E26'
+            },
+            jutes: {
+              magenta: '#FF1E7A',
+              purple: '#9333EA',
+              cobalt: '#1D4ED8',
+              royal: '#2563EB'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-canvas: #070709;
+      --surface-glass: rgba(20, 22, 28, 0.74);
+      --border-hairline: rgba(255, 255, 255, 0.12);
+      --grad-balance: linear-gradient(135deg, #FF1E7A 0%, #9333EA 50%, #1D4ED8 100%);
+      --grad-upcoming: linear-gradient(145deg, #0F172A 0%, #1D4ED8 60%, #2563EB 100%);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: #F8FAFC;
+      font-family: 'Manrope', sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    .dot-matrix {
+      font-family: 'DotGothic16', 'JetBrains Mono', monospace;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.22);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .frosted-glass {
+      background: var(--surface-glass);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      border: 1px solid var(--border-hairline);
+      box-shadow:
+        0 18px 40px -14px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .frosted-scrubber {
+      background: linear-gradient(90deg, rgba(16, 18, 24, 0.88) 0%, rgba(29, 78, 216, 0.52) 50%, rgba(16, 18, 24, 0.88) 100%);
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .card-magenta-cobalt {
+      background: var(--grad-balance);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        0 24px 52px -18px rgba(255, 30, 122, 0.36);
+    }
+
+    .card-cobalt {
+      background: var(--grad-upcoming);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 24px 52px -18px rgba(29, 78, 216, 0.4);
+    }
+
+    /* Pointer-Tracked Glow & Subtle 3D Perspective Tilt */
+    .hover-glow {
+      --mx: 50%;
+      --my: 50%;
+      --tilt-x: 0deg;
+      --tilt-y: 0deg;
+      --lift-y: 0px;
+      --glow-alpha: 0;
+      position: relative;
+      transform: perspective(1100px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(var(--lift-y));
+      transform-style: preserve-3d;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+    }
+
+    .hover-glow.is-active {
+      --lift-y: -2px;
+      --glow-alpha: 1;
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+    }
+
+    .hover-glow::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(320px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.12), transparent 65%);
+      opacity: var(--glow-alpha);
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .hover-glow::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: radial-gradient(
+        220px circle at var(--mx) var(--my),
+        rgba(255, 30, 122, 0.75),
+        rgba(29, 78, 216, 0.55) 48%,
+        rgba(255, 255, 255, 0.08) 80%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      opacity: var(--glow-alpha);
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 13;
+    }
+
+    /* Monochrome Architectural Louver Visual */
+    .louver-banner {
+      background-color: #DCDCE0;
+      background-image:
+        radial-gradient(ellipse 52% 64% at 52% 48%, rgba(16, 16, 20, 0.88) 0%, rgba(28, 28, 34, 0.42) 48%, transparent 78%),
+        radial-gradient(circle at 52% 32%, rgba(10, 10, 14, 0.92) 0%, rgba(10, 10, 14, 0.5) 22%, transparent 45%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(12, 12, 15, 0.9) 0px,
+          rgba(12, 12, 15, 0.9) 4px,
+          rgba(235, 235, 240, 0.14) 4px,
+          rgba(235, 235, 240, 0.86) 14px,
+          rgba(20, 20, 24, 0.65) 17px,
+          rgba(242, 242, 245, 0.94) 22px
+        );
+      position: relative;
+      overflow: hidden;
+    }
+
+    .louver-banner::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(7, 7, 9, 0.12) 0%, rgba(7, 7, 9, 0.28) 62%, rgba(7, 7, 9, 0.92) 100%);
+      pointer-events: none;
+    }
+
+    /* Foldable Dual-Pane Frame on Large Screens */
+    @media (min-width: 1024px) {
+      .foldable-shell {
+        background: #0C0C10;
+        border: 1.5px solid rgba(255, 255, 255, 0.14);
+        box-shadow:
+          0 0 0 6px #060608,
+          0 0 0 7px rgba(255, 255, 255, 0.08),
+          0 40px 100px -20px rgba(0, 0, 0, 0.95);
+        position: relative;
+      }
+      .foldable-hinge {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 24px;
+        transform: translateX(-50%);
+        background: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.38) 45%, rgba(255, 255, 255, 0.05) 50%, rgba(0, 0, 0, 0.38) 55%, transparent 100%);
+        pointer-events: none;
+        z-index: 20;
+      }
+    }
+
+    /* 4x8 Dot-Matrix LED Nodes */
+    .led-node {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .led-off {
+      border: 1.25px solid rgba(255, 255, 255, 0.36);
+      background: transparent;
+    }
+    .led-on {
+      background: #FFFFFF;
+      border: 1.25px solid #FFFFFF;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.9), 0 0 18px rgba(255, 255, 255, 0.45);
+      transform: scale(1.12);
+    }
+    .led-deal {
+      background: #93C5FD;
+      border: 1.25px solid #DBEAFE;
+      box-shadow: 0 0 10px rgba(147, 197, 253, 0.85);
+      transform: scale(1.15);
+    }
+    .led-selected {
+      outline: 2px solid #FDE047;
+      outline-offset: 2px;
+      transform: scale(1.24);
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"].jutes-range {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.16);
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"].jutes-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid #FF1E7A;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(255, 30, 122, 0.75);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html, body { scroll-behavior: auto; }
+      .hover-glow, .hover-glow::before, .hover-glow::after, .led-node {
+        transition: none !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-obsidian-950 text-slate-50 antialiased selection:bg-jutes-magenta selection:text-white">
+
+  <!-- =====================================================================
+       TOP NAVIGATION & GLOBAL CONTROLS
+  ====================================================================== -->
+  <header class="sticky top-0 z-40 px-3 sm:px-6 pt-3 pb-2">
+    <nav class="max-w-[1280px] mx-auto frosted-glass rounded-full px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand Mark + Wordmark -->
+      <button type="button" data-action="switch-view" data-view="app" class="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-full hover:bg-white/5 transition-colors min-h-[40px]">
+        <span class="w-8 h-8 rounded-full bg-white text-obsidian-950 flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13.8 2.5C13.8 2.5 7.2 8.1 7.2 12.6C7.2 14.3 8.5 15.4 10.1 15.4C11.4 15.4 12.3 14.6 12.3 13.5C12.3 12.6 11.7 12 10.9 12C10.5 12 10.2 12.1 10 12.3C10.3 10.2 12.8 7.5 14.7 5.8L13.8 2.5ZM10.2 21.5C10.2 21.5 16.8 15.9 16.8 11.4C16.8 9.7 15.5 8.6 13.9 8.6C12.6 8.6 11.7 9.4 11.7 10.5C11.7 11.4 12.3 12 13.1 12C13.5 12 13.8 11.9 14 11.7C13.7 13.8 11.2 16.5 9.3 18.2L10.2 21.5Z"/>
+          </svg>
+        </span>
+        <span class="font-display font-bold text-base tracking-tight text-white">Jutes</span>
+      </button>
+
+      <!-- 4-View Switcher Tabs -->
+      <div class="flex items-center gap-1 overflow-x-auto max-w-full py-0.5" role="tablist" aria-label="Workspace Views">
+        <button type="button" id="tab-app" data-action="switch-view" data-view="app" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-obsidian-950 transition-colors min-h-[38px] shrink-0">
+          App Workspace
+        </button>
+        <button type="button" id="tab-studio" data-action="switch-view" data-view="studio" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/10 transition-colors min-h-[38px] shrink-0">
+          Deal &amp; Invoice Studio
+        </button>
+        <button type="button" id="tab-attribution" data-action="switch-view" data-view="attribution" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/10 transition-colors min-h-[38px] shrink-0">
+          Platform Attribution
+        </button>
+        <button type="button" id="tab-landing" data-action="switch-view" data-view="landing" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/10 transition-colors min-h-[38px] shrink-0">
+          Landing Page
+        </button>
+      </div>
+
+      <!-- Global Currency Selector + Privacy Mask Toggle -->
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          id="btn-privacy-mask"
+          aria-label="Toggle privacy mask"
+          title="Mask or unmask monetary figures"
+          class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-zinc-200 hover:text-white flex items-center justify-center transition-colors"
+        >
+          <svg id="icon-privacy-eye" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+
+        <div class="bg-obsidian-950/90 border border-white/15 rounded-full p-0.5 flex items-center" role="group" aria-label="Currency Selector">
+          <button type="button" id="curr-btn-USD" data-action="set-currency" data-currency="USD" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-white text-obsidian-950 min-h-[32px]">USD</button>
+          <button type="button" id="curr-btn-GHS" data-action="set-currency" data-currency="GHS" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold text-zinc-300 hover:text-white min-h-[32px]">GHS</button>
+          <button type="button" id="curr-btn-EUR" data-action="set-currency" data-currency="EUR" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold text-zinc-300 hover:text-white min-h-[32px]">EUR</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- =====================================================================
+       VIEW 1: APP WORKSPACE (FOLDABLE DUAL-PANE / MODULAR BENTO)
+  ====================================================================== -->
+  <main id="view-app" class="max-w-[1220px] mx-auto px-3 sm:px-6 pt-3 pb-16">
+    <div class="foldable-shell rounded-[30px] sm:rounded-[38px] p-3 sm:p-5 relative">
+      <div class="foldable-hinge hidden lg:block"></div>
+
+      <!-- Dual-Pane Bento Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-7 relative">
+
+        <!-- ===============================================================
+             LEFT PANE: LOUVER HERO + BANK CARD + AUTHENTICATED PLATFORMS
+        ================================================================ -->
+        <div class="flex flex-col gap-4">
+          <!-- Architectural Louver Banner -->
+          <div class="hover-glow louver-banner rounded-[26px] h-[265px] sm:h-[295px] p-4 sm:p-5 flex flex-col justify-between border border-white/10">
+            <div class="relative z-20 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 bg-black/65 backdrop-blur-md border border-white/15 rounded-full px-3 py-1.5">
+                <span class="w-2 h-2 rounded-full bg-jutes-magenta"></span>
+                <span class="text-xs font-mono font-medium text-white">Studio Vault • Active</span>
+              </div>
+
+              <button
+                type="button"
+                id="btn-reopen-toast"
+                class="hidden px-3 py-1.5 rounded-full bg-black/75 hover:bg-black text-xs font-medium text-white border border-white/15 min-h-[36px]"
+              >
+                Show Weekly Alert
+              </button>
+            </div>
+
+            <!-- Dismissible Frosted Weekly Alert Toast -->
+            <div
+              id="weekly-alert-toast"
+              class="relative z-20 self-end sm:mr-2 mb-5 frosted-glass rounded-[20px] px-4 py-3.5 max-w-[265px] w-full cursor-pointer hover:border-white/30 transition-colors"
+            >
+              <button
+                type="button"
+                id="btn-dismiss-toast"
+                aria-label="Dismiss weekly alert"
+                class="absolute top-2.5 right-2.5 text-white/60 hover:text-white p-1"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <div class="flex items-baseline gap-2">
+                <span id="app-toast-amount" class="dot-matrix text-2xl text-white leading-none">$22 K</span>
+                <span id="app-toast-delta" class="text-xs font-mono font-semibold text-emerald-300">+14%</span>
+              </div>
+              <p id="app-toast-label" class="text-xs text-zinc-300 mt-1.5 font-medium">upcoming this week</p>
+            </div>
+          </div>
+
+          <!-- Overlapping Frosted Bank Account •••• 2644 Card -->
+          <div class="hover-glow frosted-glass rounded-[24px] p-4 sm:px-5 sm:py-4 -mt-9 mx-2 sm:mx-3 relative z-20 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-[78px] h-[50px] rounded-xl shrink-0 border border-white/20 p-2 flex flex-col justify-between" style="background: linear-gradient(135deg, #27332A 0%, #111512 100%);">
+                <div class="flex items-center justify-between">
+                  <span class="text-[9px] font-mono text-white/80">JUTES</span>
+                  <span class="w-3 h-2 rounded-[2px] bg-amber-200/80"></span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="dot-matrix text-[9px] text-white">2644</span>
+                  <span class="flex -space-x-1">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/90"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400/90"></span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h2 class="font-display text-sm sm:text-base font-semibold text-white truncate">Bank Account •••• 2644</h2>
+                </div>
+                <p class="text-xs text-zinc-300 mt-0.5 truncate">
+                  Net after splits: <span id="app-net-takehome" class="dot-matrix text-emerald-300">$17,974.60</span>
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="btn-open-transfer"
+              class="px-4 py-2.5 rounded-full bg-white text-obsidian-950 font-display font-bold text-xs hover:bg-zinc-200 transition-colors shrink-0 min-h-[44px]"
+            >
+              Transfer
+            </button>
+          </div>
+
+          <!-- Authenticated Platform Card -->
+          <div class="hover-glow bg-obsidian-850/95 border border-white/[0.08] rounded-[26px] p-5 flex-1 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3 relative z-20">
+              <div>
+                <h2 class="font-display text-base font-semibold text-white">Authenticated platform</h2>
+                <p class="text-xs text-zinc-400">Click a channel to inspect campaign attribution</p>
+              </div>
+              <button
+                type="button"
+                id="btn-toggle-platforms"
+                aria-label="Manage connected platforms"
+                class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 flex items-center justify-center text-white transition-colors"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+
+            <div id="app-platform-list" class="space-y-2 relative z-20"></div>
+          </div>
+        </div>
+
+        <!-- ===============================================================
+             RIGHT PANE: MAGENTA-TO-COBALT BALANCE + COBALT UPCOMING PAYMENTS
+        ================================================================ -->
+        <div class="flex flex-col gap-4">
+          <!-- Electric Magenta-to-Cobalt Total Balance Card -->
+          <div class="hover-glow card-magenta-cobalt rounded-[28px] p-5 sm:p-6 flex flex-col justify-between min-h-[290px] relative overflow-hidden">
+            <div class="relative z-20">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-display text-base font-semibold text-white">Total Balance</h2>
+                <span id="app-split-pill" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-black/25 text-white/95">
+                  Tax 20% • Mgr 10%
+                </span>
+              </div>
+
+              <div class="flex items-start justify-between mt-3">
+                <div class="flex items-baseline gap-2">
+                  <span id="app-tx-count" class="dot-matrix text-3xl sm:text-4xl text-white leading-none">15</span>
+                  <span class="text-xs text-white/85 font-medium">transactions</span>
+                </div>
+
+                <!-- Income / Expenses Switcher -->
+                <div class="flex flex-col gap-1.5 text-xs">
+                  <button type="button" id="btn-mode-income" class="flex items-center gap-2 text-white font-semibold">
+                    <span id="indicator-income" class="w-2 h-2 rounded-full bg-white"></span>
+                    <span>Income</span>
+                  </button>
+                  <button type="button" id="btn-mode-expenses" class="flex items-center gap-2 text-white/70 hover:text-white font-medium">
+                    <span id="indicator-expenses" class="w-2 h-2 rounded-full border border-white/70"></span>
+                    <span>Expenses</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive 4x8 Dot-Matrix Activity Visualizer -->
+            <div class="my-4 flex flex-col items-center relative z-20">
+              <div id="app-dot-matrix" class="grid grid-cols-8 gap-x-4 sm:gap-x-5 gap-y-3 py-1" aria-label="4x8 Cashflow Dot Matrix"></div>
+              <p id="app-matrix-caption" class="text-[11px] text-white/90 h-4 mt-1.5 font-medium text-center truncate max-w-full">
+                Hover or click any dot to inspect daily telemetry
+              </p>
+            </div>
+
+            <!-- Bottom Animated DotGothic16 Balance -->
+            <div class="flex items-end justify-between gap-2 pt-1 relative z-20">
+              <div id="app-total-balance" class="dot-matrix text-[30px] sm:text-[36px] text-white leading-none">
+                $25,678.00
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-action="step-timeframe" data-dir="-1" aria-label="Previous timeframe" class="w-9 h-9 rounded-full hover:bg-white/15 flex items-center justify-center text-white">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <button type="button" data-action="step-timeframe" data-dir="1" aria-label="Next timeframe" class="w-9 h-9 rounded-full hover:bg-white/15 flex items-center justify-center text-white">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Electric Cobalt Upcoming Payments Card -->
+          <div class="hover-glow card-cobalt rounded-[28px] p-5 sm:p-6 flex flex-col justify-between min-h-[260px] relative overflow-hidden">
+            <div class="relative z-20">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-display text-base font-semibold text-white">Upcoming Payments</h2>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="btn-prev-upcoming" aria-label="Previous upcoming deal" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <span id="app-upcoming-counter" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-black/25 text-white">1 / 4</span>
+                  <button type="button" id="btn-next-upcoming" aria-label="Next upcoming deal" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-start justify-between mt-4 gap-3">
+                <div>
+                  <div id="app-upcoming-amount" class="dot-matrix text-[32px] sm:text-[38px] text-white leading-none">$10,200</div>
+                  <p id="app-upcoming-brand" class="text-xs sm:text-sm text-white/90 mt-2 font-medium">Adidas • Net 15 (invoiced)</p>
+                  <p id="app-upcoming-net" class="text-xs font-mono text-emerald-200 mt-1">Net after splits: $7,140.00</p>
+                </div>
+
+                <div class="text-right shrink-0">
+                  <div id="app-upcoming-day" class="dot-matrix text-[32px] sm:text-[38px] text-white leading-none">02</div>
+                  <p id="app-upcoming-month" class="text-xs sm:text-sm text-white/90 mt-2 font-medium">Jul</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="relative z-20 pt-4 flex items-center justify-between gap-2 border-t border-white/15 mt-4">
+              <span id="app-upcoming-channel" class="text-xs font-mono text-white/80">Channel: YouTube</span>
+              <button
+                type="button"
+                id="btn-inspect-upcoming-studio"
+                class="px-3.5 py-2 rounded-full bg-white text-obsidian-950 font-display font-bold text-xs hover:bg-zinc-200 transition-colors min-h-[38px]"
+              >
+                Inspect in Studio
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Floating Glass Time-Scrubber & Quick Action Drawers -->
+      <div class="mt-5 flex flex-col md:flex-row items-center justify-between gap-3 relative z-30">
+        <!-- Time Scrubber -->
+        <div class="frosted-scrubber rounded-full px-3 py-1.5 flex items-center justify-between gap-1.5 w-full md:w-auto">
+          <button type="button" data-action="step-timeframe" data-dir="-1" aria-label="Previous time window" class="w-9 h-9 rounded-full hover:bg-white/15 flex items-center justify-center text-white">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div class="flex items-center gap-1">
+            <button type="button" id="tf-btn-0" data-action="set-timeframe" data-tf="This week" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-obsidian-950 min-h-[36px]">This week</button>
+            <button type="button" id="tf-btn-1" data-action="set-timeframe" data-tf="This month" class="px-3 py-1.5 rounded-full text-xs font-semibold text-white/85 hover:text-white min-h-[36px]">This month</button>
+            <button type="button" id="tf-btn-2" data-action="set-timeframe" data-tf="Q4" class="px-3 py-1.5 rounded-full text-xs font-semibold text-white/85 hover:text-white min-h-[36px]">Q4</button>
+          </div>
+
+          <button type="button" data-action="step-timeframe" data-dir="1" aria-label="Next time window" class="w-9 h-9 rounded-full hover:bg-white/15 flex items-center justify-center text-white">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Quick Drawer Triggers -->
+        <div class="flex items-center gap-2.5 w-full md:w-auto justify-end">
+          <button
+            type="button"
+            id="btn-open-new-deal"
+            class="flex-1 md:flex-initial px-4 py-2.5 rounded-full bg-white text-obsidian-950 font-display font-bold text-xs hover:bg-zinc-200 transition-colors flex items-center justify-center gap-1.5 min-h-[44px]"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+            </svg>
+            <span>New Brand Deal</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-open-tax-vault"
+            class="flex-1 md:flex-initial px-4 py-2.5 rounded-full frosted-glass text-white font-display font-semibold text-xs hover:border-white/30 transition-colors flex items-center justify-center gap-1.5 min-h-[44px]"
+          >
+            <span>Tax &amp; Split Vault</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Live Telemetry Strip -->
+    <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div id="card-strip-tax" class="hover-glow bg-obsidian-850/90 border border-white/[0.08] rounded-2xl px-4 py-3.5 flex items-center justify-between cursor-pointer">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Locked Tax Reserve</span>
+          <div id="strip-tax-val" class="dot-matrix text-lg text-jutes-magenta mt-0.5">$5,135.60</div>
+        </div>
+        <span id="strip-tax-pct" class="text-xs font-mono text-zinc-300">20% rate</span>
+      </div>
+
+      <div id="card-strip-mgr" class="hover-glow bg-obsidian-850/90 border border-white/[0.08] rounded-2xl px-4 py-3.5 flex items-center justify-between cursor-pointer">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Manager Commission</span>
+          <div id="strip-mgr-val" class="dot-matrix text-lg text-blue-400 mt-0.5">$2,567.80</div>
+        </div>
+        <span id="strip-mgr-pct" class="text-xs font-mono text-zinc-300">10% split</span>
+      </div>
+
+      <div id="card-strip-pipe" class="hover-glow bg-obsidian-850/90 border border-white/[0.08] rounded-2xl px-4 py-3.5 flex items-center justify-between cursor-pointer">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Active Deal Pipeline</span>
+          <div id="strip-pipe-val" class="dot-matrix text-lg text-white mt-0.5">$25,600.00</div>
+        </div>
+        <span id="strip-pipe-count" class="text-xs font-mono text-emerald-300">4 active</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       VIEW 2: DEAL & INVOICE STUDIO
+  ====================================================================== -->
+  <section id="view-studio" class="hidden max-w-[1280px] mx-auto px-3 sm:px-6 pt-4 pb-16 space-y-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-5">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-wider text-jutes-magenta">Commercial Pipeline &amp; Billing</span>
+        <h1 class="font-display text-2xl sm:text-4xl font-bold text-white mt-1">Deal &amp; Invoice Studio</h1>
+        <p class="text-xs sm:text-sm text-zinc-400 mt-1">Track deliverables, milestone tranches, automated tax/commission splits, and settle invoices directly into your Total Balance.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" id="btn-studio-tax" class="px-4 py-2.5 rounded-full frosted-glass text-xs font-semibold text-white hover:border-white/30 min-h-[44px]">
+          Configure Splits (<span id="studio-split-tag">20% / 10%</span>)
+        </button>
+        <button type="button" id="btn-studio-new-deal" class="px-4 py-2.5 rounded-full bg-white text-obsidian-950 font-display font-bold text-xs hover:bg-zinc-200 min-h-[44px]">
+          + Add Brand Deal
+        </button>
+      </div>
+    </div>
+
+    <!-- Stage Pipeline Filter Pills -->
+    <div id="studio-stage-pills" class="flex flex-wrap items-center gap-2"></div>
+
+    <!-- Sidebar Deal List + Detailed Inspector -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div id="studio-deal-list" class="lg:col-span-4 space-y-2.5"></div>
+      <div id="studio-deal-inspector" class="lg:col-span-8 space-y-5"></div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 3: PLATFORM ATTRIBUTION & CAMPAIGN ROI
+  ====================================================================== -->
+  <section id="view-attribution" class="hidden max-w-[1280px] mx-auto px-3 sm:px-6 pt-4 pb-16 space-y-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-5">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-wider text-blue-400">Audience Velocity × Sponsorship ROI</span>
+        <h1 class="font-display text-2xl sm:text-4xl font-bold text-white mt-1">Platform Attribution</h1>
+        <p class="text-xs sm:text-sm text-zinc-400 mt-1">Correlate 7-day follower growth spikes and engagement rates directly with closed sponsorship revenue.</p>
+      </div>
+
+      <div id="attr-channel-pills" class="frosted-glass rounded-full p-1 flex items-center gap-1 self-start md:self-auto"></div>
+    </div>
+
+    <!-- 4 KPI Cards -->
+    <div id="attr-kpi-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+    <!-- 12-Week Audience Velocity vs Closed Deal Revenue Chart -->
+    <div class="hover-glow frosted-glass rounded-[28px] p-5 sm:p-7 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 relative z-20">
+        <div>
+          <h2 class="font-display text-lg sm:text-xl font-bold text-white">12-Week Audience Velocity vs. Closed Deal Revenue</h2>
+          <p id="attr-chart-readout" class="text-xs text-zinc-400 mt-0.5">Hover or tap any week bar to inspect subscriber gain alongside settled payouts.</p>
+        </div>
+        <div class="flex items-center gap-4 text-xs font-mono">
+          <span class="flex items-center gap-1.5 text-zinc-200"><span class="w-2.5 h-2.5 rounded-full bg-jutes-magenta"></span> Follower Velocity</span>
+          <span class="flex items-center gap-1.5 text-zinc-200"><span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span> Deal Revenue</span>
+        </div>
+      </div>
+
+      <div id="attr-weekly-chart" class="relative z-20 grid grid-cols-12 gap-2 sm:gap-3 pt-4 pb-1 items-end h-[210px]"></div>
+    </div>
+
+    <!-- Campaign Attribution Matrix Table -->
+    <div class="frosted-glass rounded-[28px] p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-display text-lg font-bold text-white">Campaign Attribution Matrix</h2>
+        <span class="text-xs font-mono text-zinc-400">Click any row to open in Studio</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-white/10 text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+              <th class="py-3 pr-4">Brand Deal</th>
+              <th class="py-3 px-4">Channel</th>
+              <th class="py-3 px-4">Growth Lift</th>
+              <th class="py-3 px-4">Views / Reach</th>
+              <th class="py-3 px-4">Attributed Value</th>
+              <th class="py-3 pl-4 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="attr-matrix-tbody" class="divide-y divide-white/[0.06]"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 4: EDITORIAL LANDING PAGE
+  ====================================================================== -->
+  <div id="view-landing" class="hidden max-w-[1220px] mx-auto px-4 sm:px-6 pt-6 pb-20 space-y-16">
+    <!-- Mobile-First Restacked Hero -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-6 space-y-5">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full frosted-glass text-xs font-mono text-zinc-200">
+          <span class="w-2 h-2 rounded-full bg-jutes-magenta"></span>
+          Creator Financial Operating System
+        </span>
+        <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-[54px] leading-[1.02] tracking-tight text-white">
+          Brand deals, tax vaults, and payouts in one crisp telemetry frame.
+        </h1>
+        <p class="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-xl">
+          Jutes connects your YouTube, TikTok, and Instagram sponsorships directly to automated tax reserves, manager splits, and multi-currency payouts—built with tactile hardware precision.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button type="button" data-action="switch-view" data-view="app" class="px-6 py-3.5 rounded-full bg-white text-obsidian-950 font-display font-bold text-sm hover:bg-zinc-200 transition-colors min-h-[44px]">
+            Open App Workspace
+          </button>
+          <button type="button" data-action="switch-view" data-view="studio" class="px-6 py-3.5 rounded-full frosted-glass text-white font-display font-semibold text-sm hover:border-white/30 transition-colors min-h-[44px]">
+            Explore Deal Studio
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Synchronized Preview Card -->
+      <div class="lg:col-span-6">
+        <div class="hover-glow card-magenta-cobalt rounded-[30px] p-6 sm:p-7 space-y-6">
+          <div class="flex items-center justify-between relative z-20">
+            <span class="text-xs font-mono uppercase tracking-wider text-white/85">Live Workspace Telemetry</span>
+            <span id="land-preview-tf" class="px-2.5 py-1 rounded-full bg-black/25 text-xs font-mono text-white">This week</span>
+          </div>
+
+          <div class="relative z-20">
+            <span class="text-xs text-white/80">Total Creator Balance</span>
+            <div id="land-preview-balance" class="dot-matrix text-4xl sm:text-5xl text-white mt-1">$25,678.00</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 relative z-20 pt-2 border-t border-white/20">
+            <div>
+              <span class="text-[11px] text-white/75">Upcoming Pipeline</span>
+              <div id="land-preview-upcoming" class="dot-matrix text-xl text-white mt-0.5">$25,600</div>
+            </div>
+            <div>
+              <span class="text-[11px] text-white/75">Net Take-Home</span>
+              <div id="land-preview-net" class="dot-matrix text-xl text-emerald-200 mt-0.5">$17,974.60</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Pipeline & Tax Split Simulator -->
+    <section class="frosted-glass rounded-[30px] p-6 sm:p-8 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-jutes-magenta">Interactive Split Engine</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Simulate Tax &amp; Agent Splits Live</h2>
+        </div>
+        <span class="text-xs font-mono text-zinc-400">Synced with your Workspace Vault</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-6 space-y-5">
+          <div>
+            <div class="flex justify-between text-xs mb-2">
+              <span class="text-zinc-300 font-medium">Tax Reserve Withholding (0% – 40%)</span>
+              <span id="land-sim-tax-pct" class="dot-matrix text-sm text-jutes-magenta">20%</span>
+            </div>
+            <input id="land-slider-tax" type="range" min="0" max="40" value="20" class="w-full jutes-range" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-2">
+              <span class="text-zinc-300 font-medium">Manager / Agent Commission (0% – 25%)</span>
+              <span id="land-sim-mgr-pct" class="dot-matrix text-sm text-blue-400">10%</span>
+            </div>
+            <input id="land-slider-mgr" type="range" min="0" max="25" value="10" class="w-full jutes-range" />
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-obsidian-950/90 border border-white/10 rounded-2xl p-4">
+            <span class="text-[11px] text-zinc-400">Tax Vault</span>
+            <div id="land-sim-tax-val" class="dot-matrix text-xl text-jutes-magenta mt-1">$5,135.60</div>
+          </div>
+          <div class="bg-obsidian-950/90 border border-white/10 rounded-2xl p-4">
+            <span class="text-[11px] text-zinc-400">Manager Split</span>
+            <div id="land-sim-mgr-val" class="dot-matrix text-xl text-blue-400 mt-1">$2,567.80</div>
+          </div>
+          <div class="card-cobalt rounded-2xl p-4">
+            <span class="text-[11px] text-white/85">Net Take-Home</span>
+            <div id="land-sim-net-val" class="dot-matrix text-xl text-white mt-1">$17,974.60</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Footer -->
+    <footer class="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-white text-sm">Jutes</span>
+        <span>• Creator Financial Operating System</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <button type="button" data-action="switch-view" data-view="app" class="hover:text-white">Workspace</button>
+        <button type="button" data-action="switch-view" data-view="studio" class="hover:text-white">Deal Studio</button>
+        <button type="button" data-action="switch-view" data-view="attribution" class="hover:text-white">Attribution</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 1: INSTANT CREATOR PAYOUT & TRANSFER (BANK ACCOUNT •••• 2644)
+  ====================================================================== -->
+  <div id="modal-transfer" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-obsidian-900 border border-white/15 rounded-[28px] max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-300">Bank Account •••• 2644</span>
+          <h3 class="font-display text-lg font-bold text-white">Instant Creator Payout</h3>
+        </div>
+        <button type="button" id="btn-close-transfer" aria-label="Close transfer modal" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="card-magenta-cobalt rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <span class="text-xs text-white/80">Available Net Take-Home</span>
+          <div id="transfer-available-val" class="dot-matrix text-2xl text-white mt-0.5">$17,974.60</div>
+        </div>
+        <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-black/30 text-white">Instant Rail</span>
+      </div>
+
+      <form id="form-transfer" class="space-y-3">
+        <div>
+          <label for="input-transfer-amount" class="block text-xs text-zinc-400 mb-1">Transfer Amount (<span id="transfer-curr-label">USD</span>)</label>
+          <input id="input-transfer-amount" type="number" min="10" step="10" required value="1500" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-white/15 dot-matrix text-base text-white focus:outline-none focus:border-jutes-magenta" />
+        </div>
+
+        <div>
+          <label for="select-transfer-rail" class="block text-xs text-zinc-400 mb-1">Destination Rail</label>
+          <select id="select-transfer-rail" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-white/15 text-xs text-white focus:outline-none">
+            <option value="ACH Instant Checking •••• 2644">ACH Instant Checking •••• 2644</option>
+            <option value="Paystack Instant (GHS / NGN Mobile & Bank)">Paystack Instant (GHS / NGN Mobile &amp; Bank)</option>
+            <option value="SEPA Instant EUR Settlement">SEPA Instant EUR Settlement</option>
+          </select>
+        </div>
+
+        <p id="transfer-status-msg" class="hidden text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-400/25 rounded-xl px-3 py-2"></p>
+
+        <button type="submit" class="w-full py-3 rounded-full bg-white text-obsidian-950 font-display font-bold text-xs hover:bg-zinc-200 min-h-[44px]">
+          Execute Instant Transfer
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: NEW BRAND DEAL & TAX/SPLIT VAULT DRAWER MODAL
+  ====================================================================== -->
+  <div id="modal-drawer" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-obsidian-900 border border-white/15 rounded-[28px] max-w-lg w-full p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div class="flex items-center gap-2">
+          <button type="button" id="drawer-tab-deal" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-obsidian-950 min-h-[36px]">+ New Brand Deal</button>
+          <button type="button" id="drawer-tab-tax" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-zinc-300 hover:text-white min-h-[36px]">Tax &amp; Split Vault</button>
+        </div>
+        <button type="button" id="btn-close-drawer" aria-label="Close drawer" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Panel A: New Brand Deal Form -->
+      <form id="form-new-deal" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="deal-brand-input" class="block text-xs text-zinc-400 mb-1">Brand Sponsor</label>
+            <input id="deal-brand-input" type="text" required placeholder="e.g. Nike Running" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-white/15 text-xs text-white focus:outline-none focus:border-jutes-magenta" />
+          </div>
+          <div>
+            <label for="deal-amount-input" class="block text-xs text-zinc-400 mb-1">Gross Value (USD Base)</label>
+            <input id="deal-amount-input" type="number" min="100" step="100" required value="7500" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-white/15 dot-matrix text-sm text-white focus:outline-none focus:border-jutes-magenta" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="deal-stage-select" class="block text-xs text-zinc-400 mb-1">Stage</label>
+            <select id="deal-stage-select" class="w-full px-3 py-2.5 rounded-xl bg-obsidian-950 border border-white/15 text-xs text-white">
+              <option value="pitch">Pitch</option>
+              <option value="contract">Contract</option>
+              <option value="deliverable">Deliverable</option>
+              <option value="invoiced" selected>Invoiced</option>
+              <option value="settled">Settled</option>
+            </select>
+          </div>
+          <div>
+            <label for="deal-terms-select" class="block text-xs text-zinc-400 mb-1">Terms</label>
+            <select id="deal-terms-select" class="w-full px-3 py-2.5 rounded-xl bg-obsidian-950 border border-white/15 text-xs text-white">
+              <option value="Net 15">Net 15</option>
+              <option value="Net 30" selected>Net 30</option>
+              <option value="Net 60">Net 60</option>
+            </select>
+          </div>
+          <div>
+            <label for="deal-channel-select" class="block text-xs text-zinc-400 mb-1">Channel</label>
+            <select id="deal-channel-select" class="w-full px-3 py-2.5 rounded-xl bg-obsidian-950 border border-white/15 text-xs text-white">
+              <option value="YouTube">YouTube</option>
+              <option value="TikTok">TikTok</option>
+              <option value="Instagram">Instagram</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="deal-date-input" class="block text-xs text-zinc-400 mb-1">Expected Settlement Date</label>
+          <input id="deal-date-input" type="date" value="2026-07-18" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-white/15 text-xs text-white" />
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-full bg-white text-obsidian-950 font-display font-bold text-xs hover:bg-zinc-200 min-h-[44px]">
+          Add Deal to Pipeline
+        </button>
+      </form>
+
+      <!-- Panel B: Tax & Split Vault Controls -->
+      <div id="panel-tax-vault" class="hidden space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="card-magenta-cobalt rounded-2xl p-4">
+            <span class="text-xs text-white/80">Tax Reserve (<span id="drawer-tax-pct">20%</span>)</span>
+            <div id="drawer-tax-val" class="dot-matrix text-xl text-white mt-1">$5,135.60</div>
+          </div>
+          <div class="card-cobalt rounded-2xl p-4">
+            <span class="text-xs text-white/80">Manager Split (<span id="drawer-mgr-pct">10%</span>)</span>
+            <div id="drawer-mgr-val" class="dot-matrix text-xl text-white mt-1">$2,567.80</div>
+          </div>
+        </div>
+
+        <div class="space-y-3 bg-obsidian-950 border border-white/10 rounded-2xl p-4">
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-zinc-300 font-medium">Tax Reserve % (0% – 40%)</span>
+              <span id="drawer-tax-slider-label" class="dot-matrix text-sm text-jutes-magenta">20%</span>
+            </div>
+            <input id="drawer-slider-tax" type="range" min="0" max="40" value="20" class="w-full jutes-range" />
+            <div class="flex gap-2 mt-2">
+              <button type="button" data-action="preset-tax" data-val="15" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono min-h-[36px]">15%</button>
+              <button type="button" data-action="preset-tax" data-val="25" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono min-h-[36px]">25%</button>
+              <button type="button" data-action="preset-tax" data-val="30" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono min-h-[36px]">30%</button>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-white/10">
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-zinc-300 font-medium">Manager Commission % (0% – 25%)</span>
+              <span id="drawer-mgr-slider-label" class="dot-matrix text-sm text-blue-400">10%</span>
+            </div>
+            <input id="drawer-slider-mgr" type="range" min="0" max="25" value="10" class="w-full jutes-range" />
+            <div class="flex gap-2 mt-2">
+              <button type="button" data-action="preset-mgr" data-val="0" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono min-h-[36px]">0%</button>
+              <button type="button" data-action="preset-mgr" data-val="10" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono min-h-[36px]">10%</button>
+              <button type="button" data-action="preset-mgr" data-val="15" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-mono min-h-[36px]">15%</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: CONNECTED PLATFORMS TOGGLE
+  ====================================================================== -->
+  <div id="modal-platforms" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-obsidian-900 border border-white/15 rounded-[28px] max-w-sm w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-base font-bold text-white">Connected Channels</h3>
+        <button type="button" id="btn-close-platforms" aria-label="Close platforms modal" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div id="modal-platforms-toggles" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       DEFENSIVE APPLICATION SCRIPT
+  ====================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const FX = {
+        USD: { symbol: '$', rate: 1.0 },
+        GHS: { symbol: 'GH₵', rate: 15.8 },
+        EUR: { symbol: '€', rate: 0.92 }
+      };
+
+      const TIMEFRAMES = ['This week', 'This month', 'Q4'];
+      const STAGES = ['all', 'pitch', 'contract', 'deliverable', 'invoiced', 'settled', 'overdue'];
+
+      const WINDOW_BASE = {
+        'This week': {
+          incomeUSD: 25678,
+          expensesUSD: 4120,
+          txIncome: 15,
+          txExpenses: 6,
+          toastDelta: '+14%',
+          toastText: 'upcoming this week',
+          dotsIncome: [0,0,1,1,1,1,0,0, 0,1,1,0,1,1,1,0, 0,0,0,1,1,0,1,0, 0,1,0,0,0,0,0,0],
+          dotsExpenses: [0,1,0,0,0,0,1,0, 1,0,0,1,0,0,0,0, 0,0,1,0,0,1,0,0, 0,0,0,1,0,0,1,0]
+        },
+        'This month': {
+          incomeUSD: 68450,
+          expensesUSD: 12840,
+          txIncome: 38,
+          txExpenses: 14,
+          toastDelta: '+24%',
+          toastText: 'upcoming this month',
+          dotsIncome: [1,1,1,0,1,1,1,0, 0,1,1,1,0,1,1,1, 1,0,1,1,1,0,1,0, 0,1,0,1,1,0,0,1],
+          dotsExpenses: [0,1,0,1,0,0,1,0, 1,0,0,1,0,1,0,0, 0,0,1,0,1,0,0,1, 0,1,0,0,0,1,0,0]
+        },
+        'Q4': {
+          incomeUSD: 194200,
+          expensesUSD: 34900,
+          txIncome: 112,
+          txExpenses: 41,
+          toastDelta: '+39%',
+          toastText: 'upcoming in Q4',
+          dotsIncome: [1,1,1,1,1,1,0,1, 1,1,0,1,1,1,1,0, 0,1,1,1,0,1,1,1, 1,0,1,0,1,1,0,1],
+          dotsExpenses: [1,0,1,0,1,0,0,1, 0,1,0,0,1,0,1,0, 0,0,1,1,0,0,0,1, 0,1,0,0,1,0,1,0]
+        }
+      };
+
+      const state = {
+        view: 'app',
+        currency: 'USD',
+        timeframe: 'This week',
+        ledgerType: 'income',
+        privacyMasked: false,
+        taxPct: 20,
+        mgrPct: 10,
+        transferOffsetUSD: 0,
+        upcomingIndex: 0,
+        selectedDot: null,
+        studioStageFilter: 'all',
+        selectedDealId: 'deal-1',
+        attrChannel: 'All',
+        platforms: [
+          { name: 'YouTube', followers: '122k followers', delta: '+120', engagement: '6.8%', views: '1.42M', connected: true },
+          { name: 'TikTok', followers: '804k followers', delta: '+220', engagement: '9.4%', views: '4.85M', connected: true },
+          { name: 'Instagram', followers: '310k followers', delta: '+95', engagement: '5.2%', views: '920K', connected: true }
+        ],
+        weeklySeries: [
+          { week: 'W1', growth: 44, revUSD: 4200 },
+          { week: 'W2', growth: 56, revUSD: 5800 },
+          { week: 'W3', growth: 49, revUSD: 3600 },
+          { week: 'W4', growth: 74, revUSD: 9400 },
+          { week: 'W5', growth: 66, revUSD: 7200 },
+          { week: 'W6', growth: 88, revUSD: 14500 },
+          { week: 'W7', growth: 61, revUSD: 6100 },
+          { week: 'W8', growth: 79, revUSD: 11200 },
+          { week: 'W9', growth: 94, revUSD: 16800 },
+          { week: 'W10', growth: 82, revUSD: 12400 },
+          { week: 'W11', growth: 90, revUSD: 15900 },
+          { week: 'W12', growth: 97, revUSD: 22000 }
+        ],
+        deals: [
+          {
+            id: 'deal-1',
+            invoiceNo: 'INV-2026-084',
+            brand: 'Adidas',
+            campaign: 'Ultraboost Light Creator Run',
+            amountUSD: 10200,
+            stage: 'invoiced',
+            terms: 'Net 15',
+            payoutDate: '2026-07-02',
+            channel: 'YouTube',
+            views: '340K',
+            deliverables: [
+              { id: 'd1-a', label: '60s Dedicated YouTube Mid-Roll Integration', done: true },
+              { id: 'd1-b', label: '2x Vertical Cutdowns for Shorts & Reels', done: true },
+              { id: 'd1-c', label: '90-Day Paid Whitelisting Usage Rights', done: true }
+            ],
+            milestones: [
+              { id: 'm1-a', label: '50% Signing Deposit', pct: 50, status: 'paid' },
+              { id: 'm1-b', label: '50% Final Delivery (Net 15)', pct: 50, status: 'invoiced' }
+            ]
+          },
+          {
+            id: 'deal-2',
+            invoiceNo: 'INV-2026-085',
+            brand: 'Nothing',
+            campaign: 'Phone (3) Hardware Teardown',
+            amountUSD: 6800,
+            stage: 'contract',
+            terms: 'Net 30',
+            payoutDate: '2026-07-09',
+            channel: 'YouTube',
+            views: '215K',
+            deliverables: [
+              { id: 'd2-a', label: '90s Hardware Design & Camera Segment', done: true },
+              { id: 'd2-b', label: 'Pinned UTM Description Link', done: false }
+            ],
+            milestones: [
+              { id: 'm2-a', label: '50% Signing Deposit', pct: 50, status: 'paid' },
+              { id: 'm2-b', label: '50% Final Delivery (Net 30)', pct: 50, status: 'scheduled' }
+            ]
+          },
+          {
+            id: 'deal-3',
+            invoiceNo: 'INV-2026-086',
+            brand: 'Sony',
+            campaign: 'FX3 Cinema Creator Series',
+            amountUSD: 5000,
+            stage: 'deliverable',
+            terms: 'Net 30',
+            payoutDate: '2026-07-14',
+            channel: 'TikTok',
+            views: '890K',
+            deliverables: [
+              { id: 'd3-a', label: '45s Low-Light Grading Breakdown TikTok', done: true },
+              { id: 'd3-b', label: 'Spark Ads Authorization Code (60d)', done: false }
+            ],
+            milestones: [
+              { id: 'm3-a', label: '100% Campaign Completion', pct: 100, status: 'scheduled' }
+            ]
+          },
+          {
+            id: 'deal-4',
+            invoiceNo: 'INV-2026-087',
+            brand: 'Notion',
+            campaign: 'Creator OS Template Launch',
+            amountUSD: 3600,
+            stage: 'pitch',
+            terms: 'Net 30',
+            payoutDate: '2026-07-28',
+            channel: 'Instagram',
+            views: '190K',
+            deliverables: [
+              { id: 'd4-a', label: '60s Workflow Reel + Carousel', done: false }
+            ],
+            milestones: [
+              { id: 'm4-a', label: '100% Post-Launch Net 30', pct: 100, status: 'scheduled' }
+            ]
+          }
+        ]
+      };
+
+      function setText(id, text) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      }
+
+      function formatMoney(usd, decimals = 2) {
+        if (state.privacyMasked) {
+          return decimals > 0 ? '••••.••' : '••••';
+        }
+        const cfg = FX[state.currency] || FX.USD;
+        const val = Number(usd || 0) * cfg.rate;
+        return `${cfg.symbol}${val.toLocaleString('en-US', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        })}`;
+      }
+
+      function formatShortK(usd) {
+        if (state.privacyMasked) return '•• K';
+        const cfg = FX[state.currency] || FX.USD;
+        const val = Number(usd || 0) * cfg.rate;
+        if (val >= 1000) {
+          return `${cfg.symbol}${Math.round(val / 1000).toLocaleString('en-US')} K`;
+        }
+        return `${cfg.symbol}${Math.round(val).toLocaleString('en-US')}`;
+      }
+
+      function formatDayMonth(isoDate) {
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const parts = String(isoDate || '2026-07-02').split('-');
+        const mIdx = Math.max(0, Math.min(11, parseInt(parts[1] || '7', 10) - 1));
+        return {
+          day: (parts[2] || '02').padStart(2, '0'),
+          month: months[mIdx]
+        };
+      }
+
+      function getMetrics() {
+        const win = WINDOW_BASE[state.timeframe] || WINDOW_BASE['This week'];
+        const settledDeals = state.deals.filter((d) => d.stage === 'settled');
+        const upcomingDeals = state.deals.filter((d) => d.stage !== 'settled');
+
+        const extraSettledUSD = settledDeals.reduce((sum, d) => sum + Number(d.amountUSD || 0), 0);
+        const upcomingTotalUSD = upcomingDeals.reduce((sum, d) => sum + Number(d.amountUSD || 0), 0);
+
+        const grossIncomeUSD = Math.max(0, win.incomeUSD + extraSettledUSD - state.transferOffsetUSD);
+        const expensesUSD = win.expensesUSD + state.transferOffsetUSD;
+        const activeBalanceUSD = state.ledgerType === 'income' ? grossIncomeUSD : expensesUSD;
+        const txCount = (state.ledgerType === 'income' ? win.txIncome : win.txExpenses) + settledDeals.length;
+
+        const taxUSD = grossIncomeUSD * (state.taxPct / 100);
+        const mgrUSD = grossIncomeUSD * (state.mgrPct / 100);
+        const netUSD = Math.max(0, grossIncomeUSD - taxUSD - mgrUSD);
+
+        return {
+          win,
+          settledDeals,
+          upcomingDeals,
+          upcomingTotalUSD,
+          grossIncomeUSD,
+          expensesUSD,
+          activeBalanceUSD,
+          txCount,
+          taxUSD,
+          mgrUSD,
+          netUSD
+        };
+      }
+
+      function renderApp() {
+        const m = getMetrics();
+
+        // Update Top View Tabs
+        ['app', 'studio', 'attribution', 'landing'].forEach((v) => {
+          const tab = document.getElementById(`tab-${v}`);
+          const panel = document.getElementById(`view-${v}`);
+          if (tab) {
+            tab.className = state.view === v
+              ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-obsidian-950 transition-colors min-h-[38px] shrink-0'
+              : 'px-3.5 py-1.5 rounded-full text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/10 transition-colors min-h-[38px] shrink-0';
+          }
+          if (panel) {
+            if (state.view === v) panel.classList.remove('hidden');
+            else panel.classList.add('hidden');
+          }
+        });
+
+        // Currency Buttons
+        ['USD', 'GHS', 'EUR'].forEach((c) => {
+          const btn = document.getElementById(`curr-btn-${c}`);
+          if (btn) {
+            btn.className = state.currency === c
+              ? 'px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-white text-obsidian-950 min-h-[32px]'
+              : 'px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold text-zinc-300 hover:text-white min-h-[32px]';
+          }
+        });
+
+        // Timeframe Scrubber Pills
+        TIMEFRAMES.forEach((tf, idx) => {
+          const btn = document.getElementById(`tf-btn-${idx}`);
+          if (btn) {
+            btn.className = state.timeframe === tf
+              ? 'px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-obsidian-950 min-h-[36px]'
+              : 'px-3 py-1.5 rounded-full text-xs font-semibold text-white/85 hover:text-white min-h-[36px]';
+          }
+        });
+
+        // Income / Expenses Indicators
+        const btnInc = document.getElementById('btn-mode-income');
+        const btnExp = document.getElementById('btn-mode-expenses');
+        const indInc = document.getElementById('indicator-income');
+        const indExp = document.getElementById('indicator-expenses');
+        if (btnInc && btnExp && indInc && indExp) {
+          if (state.ledgerType === 'income') {
+            btnInc.className = 'flex items-center gap-2 text-white font-semibold';
+            indInc.className = 'w-2 h-2 rounded-full bg-white';
+            btnExp.className = 'flex items-center gap-2 text-white/70 hover:text-white font-medium';
+            indExp.className = 'w-2 h-2 rounded-full border border-white/70';
+          } else {
+            btnExp.className = 'flex items-center gap-2 text-white font-semibold';
+            indExp.className = 'w-2 h-2 rounded-full bg-white';
+            btnInc.className = 'flex items-center gap-2 text-white/70 hover:text-white font-medium';
+            indInc.className = 'w-2 h-2 rounded-full border border-white/70';
+          }
+        }
+
+        // Workspace Cards & Telemetry
+        setText('app-toast-amount', formatShortK(m.upcomingTotalUSD));
+        setText('app-toast-delta', m.win.toastDelta);
+        setText('app-toast-label', m.win.toastText);
+        setText('app-net-takehome', formatMoney(m.netUSD, 2));
+        setText('app-split-pill', `Tax ${state.taxPct}% • Mgr ${state.mgrPct}%`);
+        setText('app-tx-count', String(m.txCount));
+        setText('app-total-balance', formatMoney(m.activeBalanceUSD, 2));
+
+        // Strip Totals
+        setText('strip-tax-val', formatMoney(m.taxUSD, 2));
+        setText('strip-tax-pct', `${state.taxPct}% rate`);
+        setText('strip-mgr-val', formatMoney(m.mgrUSD, 2));
+        setText('strip-mgr-pct', `${state.mgrPct}% split`);
+        setText('strip-pipe-val', formatMoney(m.upcomingTotalUSD, 2));
+        setText('strip-pipe-count', `${m.upcomingDeals.length} active`);
+
+        // Upcoming Payments Card
+        const pool = m.upcomingDeals.length ? m.upcomingDeals : state.deals;
+        if (pool.length) {
+          state.upcomingIndex = state.upcomingIndex % pool.length;
+          const deal = pool[state.upcomingIndex];
+          const dm = formatDayMonth(deal.payoutDate);
+          const netFactor = Math.max(0, (100 - state.taxPct - state.mgrPct) / 100);
+          setText('app-upcoming-counter', `${state.upcomingIndex + 1} / ${pool.length}`);
+          setText('app-upcoming-amount', formatMoney(deal.amountUSD, 0));
+          setText('app-upcoming-brand', `${deal.brand} • ${deal.terms} (${deal.stage})`);
+          setText('app-upcoming-net', `Net after splits: ${formatMoney(deal.amountUSD * netFactor, 2)}`);
+          setText('app-upcoming-day', dm.day);
+          setText('app-upcoming-month', dm.month);
+          setText('app-upcoming-channel', `Channel: ${deal.channel}`);
+        }
+
+        renderDotMatrix(m);
+        renderPlatformList();
+        renderStudio(m);
+        renderAttribution();
+        renderLanding(m);
+      }
+
+      function renderDotMatrix(m) {
+        const grid = document.getElementById('app-dot-matrix');
+        if (!grid) return;
+        const baseDots = state.ledgerType === 'income' ? [...m.win.dotsIncome] : [...m.win.dotsExpenses];
+        state.deals.forEach((d, idx) => {
+          const slot = (idx * 5 + 2) % baseDots.length;
+          baseDots[slot] = d.stage === 'settled' ? 1 : 2;
+        });
+
+        grid.innerHTML = baseDots.map((val, idx) => {
+          let cls = 'led-off';
+          if (val === 1) cls = 'led-on';
+          else if (val === 2) cls = 'led-deal';
+          if (state.selectedDot === idx) cls += ' led-selected';
+          return `<button type="button" data-dot-idx="${idx}" aria-label="Activity slot ${idx + 1}" class="led-node ${cls} cursor-pointer"></button>`;
+        }).join('');
+      }
+
+      function renderPlatformList() {
+        const list = document.getElementById('app-platform-list');
+        if (!list) return;
+        const connected = state.platforms.filter((p) => p.connected);
+        list.innerHTML = connected.map((p) => {
+          const attrUSD = state.deals.filter((d) => d.channel === p.name).reduce((s, d) => s + Number(d.amountUSD || 0), 0);
+          return `
+            <button type="button" data-open-channel="${p.name}" class="w-full flex items-center justify-between p-2.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.06] transition-colors text-left">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-xs font-mono font-bold text-white shrink-0">${p.name.slice(0, 2).toUpperCase()}</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-semibold text-white truncate">${p.name}</span>
+                    <span class="text-[11px] font-mono text-emerald-300">${formatMoney(attrUSD, 0)}</span>
+                  </div>
+                  <span class="text-xs text-zinc-400 block truncate">${p.followers}</span>
+                </div>
+              </div>
+              <span class="dot-matrix text-sm text-zinc-100 shrink-0">${p.delta}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderStudio() {
+        setText('studio-split-tag', `${state.taxPct}% / ${state.mgrPct}%`);
+        const pillsEl = document.getElementById('studio-stage-pills');
+        const listEl = document.getElementById('studio-deal-list');
+        const inspEl = document.getElementById('studio-deal-inspector');
+        if (!pillsEl || !listEl || !inspEl) return;
+
+        pillsEl.innerHTML = STAGES.map((st) => {
+          const items = st === 'all' ? state.deals : state.deals.filter((d) => d.stage === st);
+          const sumUSD = items.reduce((s, d) => s + Number(d.amountUSD || 0), 0);
+          const active = state.studioStageFilter === st;
+          return `
+            <button type="button" data-stage-filter="${st}" class="px-3.5 py-2 rounded-full text-xs font-semibold border transition-colors min-h-[40px] ${
+              active ? 'bg-white text-obsidian-950 border-white' : 'frosted-glass text-zinc-200 hover:text-white border-white/15'
+            }">
+              <span class="capitalize">${st}</span> (${items.length}) • ${formatMoney(sumUSD, 0)}
+            </button>
+          `;
+        }).join('');
+
+        const filtered = state.studioStageFilter === 'all'
+          ? state.deals
+          : state.deals.filter((d) => d.stage === state.studioStageFilter);
+
+        if (!filtered.some((d) => d.id === state.selectedDealId) && filtered.length) {
+          state.selectedDealId = filtered[0].id;
+        }
+
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="frosted-glass rounded-2xl p-5 text-xs text-zinc-400">No deals in this stage yet.</div>`;
+          inspEl.innerHTML = '';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((d) => {
+          const active = d.id === state.selectedDealId;
+          const done = d.deliverables.filter((x) => x.done).length;
+          return `
+            <button type="button" data-select-deal="${d.id}" class="w-full text-left rounded-2xl p-4 border transition-all ${
+              active ? 'frosted-glass border-jutes-magenta ring-1 ring-jutes-magenta/40' : 'bg-obsidian-850/90 hover:bg-obsidian-800 border-white/10'
+            }">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-display font-bold text-base text-white">${d.brand}</span>
+                    <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-white/10 text-zinc-200">${d.stage}</span>
+                  </div>
+                  <p class="text-xs text-zinc-400 mt-0.5">${d.campaign}</p>
+                </div>
+                <span class="dot-matrix text-lg text-white">${formatMoney(d.amountUSD, 0)}</span>
+              </div>
+              <div class="mt-3 pt-2 border-t border-white/[0.07] flex justify-between text-[11px] font-mono text-zinc-400">
+                <span>${d.channel} • ${done}/${d.deliverables.length} tasks</span>
+                <span>${d.terms}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        const deal = filtered.find((d) => d.id === state.selectedDealId) || filtered[0];
+        const doneCount = deal.deliverables.filter((x) => x.done).length;
+        const pctDone = Math.round((doneCount / Math.max(1, deal.deliverables.length)) * 100);
+        const taxUSD = deal.amountUSD * (state.taxPct / 100);
+        const mgrUSD = deal.amountUSD * (state.mgrPct / 100);
+        const netUSD = Math.max(0, deal.amountUSD - taxUSD - mgrUSD);
+
+        inspEl.innerHTML = `
+          <div class="frosted-glass rounded-[28px] p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+              <div>
+                <span class="text-xs font-mono text-jutes-magenta">${deal.invoiceNo} • ${deal.channel}</span>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-white mt-0.5">${deal.brand} — ${deal.campaign}</h2>
+              </div>
+              <select data-change-stage="${deal.id}" aria-label="Change deal stage" class="px-3.5 py-2 rounded-full bg-obsidian-950 border border-white/20 text-xs font-semibold text-white min-h-[40px]">
+                ${['pitch','contract','deliverable','invoiced','settled','overdue'].map((st) => `<option value="${st}" ${deal.stage === st ? 'selected' : ''}>Stage: ${st}</option>`).join('')}
+              </select>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-zinc-300 font-medium">Contract Deliverables Progress</span>
+                <span class="dot-matrix text-sm text-emerald-300">${pctDone}% (${doneCount}/${deal.deliverables.length})</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full" style="width:${pctDone}%; background: linear-gradient(90deg, #FF1E7A 0%, #1D4ED8 100%);"></div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <h3 class="text-xs font-mono uppercase tracking-wider text-zinc-400">Deliverables Checklist</h3>
+              ${deal.deliverables.map((item) => `
+                <button type="button" data-toggle-deliv="${deal.id}:${item.id}" class="w-full p-3 rounded-2xl bg-obsidian-950/80 hover:bg-obsidian-950 border border-white/10 flex items-center justify-between gap-3 text-left min-h-[44px]">
+                  <span class="text-xs sm:text-sm ${item.done ? 'line-through text-zinc-400' : 'text-white font-medium'}">${item.label}</span>
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded ${item.done ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-zinc-300'}">${item.done ? 'Done' : 'Pending'}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="space-y-2">
+              <h3 class="text-xs font-mono uppercase tracking-wider text-zinc-400">Milestone Tranches</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${deal.milestones.map((ms) => `
+                  <button type="button" data-toggle-ms="${deal.id}:${ms.id}" class="p-3.5 rounded-2xl bg-obsidian-950/80 border border-white/10 hover:border-white/25 text-left space-y-1">
+                    <div class="flex justify-between text-[11px] font-mono">
+                      <span class="text-zinc-400">${ms.pct}% Tranche</span>
+                      <span class="uppercase text-emerald-300">${ms.status}</span>
+                    </div>
+                    <div class="dot-matrix text-base text-white">${formatMoney(deal.amountUSD * (ms.pct / 100), 0)}</div>
+                    <p class="text-xs text-zinc-300 truncate">${ms.label}</p>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Branded Creator Invoice Preview -->
+          <div class="bg-obsidian-900 border border-white/15 rounded-[28px] p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+              <div>
+                <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Live Branded Creator Invoice</span>
+                <h3 class="font-display text-lg font-bold text-white">${deal.invoiceNo} • Payable by ${deal.brand}</h3>
+              </div>
+              <span class="text-xs font-mono text-zinc-300">Due ${deal.payoutDate} (${deal.terms})</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-2xl bg-obsidian-950 border border-white/10">
+                <span class="text-[11px] text-zinc-400">Gross Deal Value</span>
+                <div class="dot-matrix text-xl text-white mt-1">${formatMoney(deal.amountUSD, 2)}</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-obsidian-950 border border-white/10">
+                <span class="text-[11px] text-zinc-400">Tax (${state.taxPct}%) + Mgr (${state.mgrPct}%)</span>
+                <div class="dot-matrix text-xl text-jutes-magenta mt-1">-${formatMoney(taxUSD + mgrUSD, 2)}</div>
+              </div>
+              <div class="p-3.5 rounded-2xl card-cobalt">
+                <span class="text-[11px] text-white/85">Net Creator Take-Home</span>
+                <div class="dot-matrix text-xl text-white mt-1">${formatMoney(netUSD, 2)}</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <span class="text-xs text-zinc-400">Settling transitions this deal to Settled and credits Total Balance.</span>
+              <button
+                type="button"
+                data-settle-deal="${deal.id}"
+                class="px-5 py-2.5 rounded-full bg-white text-obsidian-950 font-display font-bold text-xs hover:bg-zinc-200 min-h-[44px]"
+              >
+                ${deal.stage === 'settled' ? 'Settled in Total Balance' : 'Settle Payout Now'}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAttribution() {
+        const pillsEl = document.getElementById('attr-channel-pills');
+        const kpiEl = document.getElementById('attr-kpi-cards');
+        const chartEl = document.getElementById('attr-weekly-chart');
+        const tbodyEl = document.getElementById('attr-matrix-tbody');
+        if (!pillsEl || !kpiEl || !chartEl || !tbodyEl) return;
+
+        pillsEl.innerHTML = ['All', 'YouTube', 'TikTok', 'Instagram'].map((ch) => `
+          <button type="button" data-attr-channel="${ch}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold min-h-[38px] ${
+            state.attrChannel === ch ? 'bg-white text-obsidian-950' : 'text-zinc-300 hover:text-white'
+          }">
+            ${ch === 'All' ? 'All Channels' : ch}
+          </button>
+        `).join('');
+
+        const deals = state.attrChannel === 'All'
+          ? state.deals
+          : state.deals.filter((d) => d.channel === state.attrChannel);
+        const totalRevUSD = deals.reduce((s, d) => s + Number(d.amountUSD || 0), 0);
+        const chObj = state.platforms.find((p) => p.name === state.attrChannel);
+
+        kpiEl.innerHTML = `
+          <div class="hover-glow card-magenta-cobalt rounded-[24px] p-5">
+            <span class="text-xs text-white/80">Attributed Sponsorship Revenue</span>
+            <div class="dot-matrix text-2xl sm:text-3xl text-white mt-2">${formatMoney(totalRevUSD, 0)}</div>
+            <span class="text-[11px] font-mono text-white/80 mt-1.5 block">${deals.length} linked campaigns</span>
+          </div>
+          <div class="hover-glow frosted-glass rounded-[24px] p-5">
+            <span class="text-xs text-zinc-400">7-Day Follower Velocity</span>
+            <div class="dot-matrix text-2xl sm:text-3xl text-emerald-300 mt-2">${chObj ? chObj.delta : '+435'}</div>
+            <span class="text-[11px] font-mono text-zinc-400 mt-1.5 block">Verified creator growth</span>
+          </div>
+          <div class="hover-glow frosted-glass rounded-[24px] p-5">
+            <span class="text-xs text-zinc-400">Avg Engagement Rate</span>
+            <div class="dot-matrix text-2xl sm:text-3xl text-white mt-2">${chObj ? chObj.engagement : '7.1%'}</div>
+            <span class="text-[11px] font-mono text-zinc-400 mt-1.5 block">Cross-format benchmark</span>
+          </div>
+          <div class="hover-glow card-cobalt rounded-[24px] p-5">
+            <span class="text-xs text-white/80">Effective Sponsorship CPM</span>
+            <div class="dot-matrix text-2xl sm:text-3xl text-white mt-2">${formatMoney(state.attrChannel === 'TikTok' ? 11.4 : 26.8, 2)}</div>
+            <span class="text-[11px] font-mono text-white/80 mt-1.5 block">Per 1,000 campaign views</span>
+          </div>
+        `;
+
+        const factor = state.attrChannel === 'All' ? 1 : state.attrChannel === 'YouTube' ? 0.58 : state.attrChannel === 'TikTok' ? 0.28 : 0.14;
+        chartEl.innerHTML = state.weeklySeries.map((pt) => {
+          const revH = Math.max(15, Math.round((pt.revUSD / 22000) * 100));
+          return `
+            <div data-week-info="${pt.week}: +${Math.round(pt.growth * 6 * factor)} followers • ${formatMoney(pt.revUSD * factor, 0)} deal revenue" class="h-full flex flex-col items-center justify-end gap-1.5 cursor-pointer group">
+              <div class="w-full flex items-end justify-center gap-1 h-[165px]">
+                <div class="w-2 sm:w-2.5 rounded-full bg-jutes-magenta group-hover:brightness-125" style="height:${pt.growth}%"></div>
+                <div class="w-2 sm:w-2.5 rounded-full bg-blue-400 group-hover:brightness-125" style="height:${revH}%"></div>
+              </div>
+              <span class="text-[10px] font-mono text-zinc-400 group-hover:text-white">${pt.week}</span>
+            </div>
+          `;
+        }).join('');
+
+        tbodyEl.innerHTML = deals.map((d) => {
+          const pObj = state.platforms.find((p) => p.name === d.channel);
+          return `
+            <tr class="hover:bg-white/[0.04]">
+              <td class="py-3.5 pr-4">
+                <div class="font-display font-bold text-white">${d.brand}</div>
+                <div class="text-xs text-zinc-400">${d.campaign}</div>
+              </td>
+              <td class="py-3.5 px-4 font-mono text-xs text-zinc-200">${d.channel}</td>
+              <td class="py-3.5 px-4 font-mono text-xs text-emerald-300">${pObj ? pObj.delta : '+120'} / wk</td>
+              <td class="py-3.5 px-4 dot-matrix text-sm text-zinc-200">${d.views}</td>
+              <td class="py-3.5 px-4 dot-matrix text-base text-white">${formatMoney(d.amountUSD, 0)}</td>
+              <td class="py-3.5 pl-4 text-right">
+                <button type="button" data-jump-studio="${d.id}" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white hover:text-obsidian-950 text-xs font-semibold transition-colors min-h-[36px]">
+                  Open in Studio
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderLanding(m) {
+        setText('land-preview-tf', state.timeframe);
+        setText('land-preview-balance', formatMoney(m.activeBalanceUSD, 2));
+        setText('land-preview-upcoming', formatMoney(m.upcomingTotalUSD, 0));
+        setText('land-preview-net', formatMoney(m.netUSD, 2));
+
+        setText('land-sim-tax-pct', `${state.taxPct}%`);
+        setText('land-sim-mgr-pct', `${state.mgrPct}%`);
+        setText('land-sim-tax-val', formatMoney(m.taxUSD, 2));
+        setText('land-sim-mgr-val', formatMoney(m.mgrUSD, 2));
+        setText('land-sim-net-val', formatMoney(m.netUSD, 2));
+
+        const sTax = document.getElementById('land-slider-tax');
+        const sMgr = document.getElementById('land-slider-mgr');
+        if (sTax) sTax.value = String(state.taxPct);
+        if (sMgr) sMgr.value = String(state.mgrPct);
+      }
+
+      function openDrawerModal(mode) {
+        const modal = document.getElementById('modal-drawer');
+        const tabDeal = document.getElementById('drawer-tab-deal');
+        const tabTax = document.getElementById('drawer-tab-tax');
+        const formDeal = document.getElementById('form-new-deal');
+        const panelTax = document.getElementById('panel-tax-vault');
+        if (!modal || !tabDeal || !tabTax || !formDeal || !panelTax) return;
+
+        const m = getMetrics();
+        setText('drawer-tax-pct', `${state.taxPct}%`);
+        setText('drawer-mgr-pct', `${state.mgrPct}%`);
+        setText('drawer-tax-val', formatMoney(m.taxUSD, 2));
+        setText('drawer-mgr-val', formatMoney(m.mgrUSD, 2));
+        setText('drawer-tax-slider-label', `${state.taxPct}%`);
+        setText('drawer-mgr-slider-label', `${state.mgrPct}%`);
+
+        const dTax = document.getElementById('drawer-slider-tax');
+        const dMgr = document.getElementById('drawer-slider-mgr');
+        if (dTax) dTax.value = String(state.taxPct);
+        if (dMgr) dMgr.value = String(state.mgrPct);
+
+        if (mode === 'tax') {
+          tabTax.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-obsidian-950 min-h-[36px]';
+          tabDeal.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold text-zinc-300 hover:text-white min-h-[36px]';
+          formDeal.classList.add('hidden');
+          panelTax.classList.remove('hidden');
+        } else {
+          tabDeal.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-obsidian-950 min-h-[36px]';
+          tabTax.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold text-zinc-300 hover:text-white min-h-[36px]';
+          panelTax.classList.add('hidden');
+          formDeal.classList.remove('hidden');
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function renderPlatformsModal() {
+        const container = document.getElementById('modal-platforms-toggles');
+        if (!container) return;
+        container.innerHTML = state.platforms.map((p, idx) => `
+          <button type="button" data-toggle-platform="${idx}" class="w-full p-3.5 rounded-2xl bg-obsidian-950 border border-white/10 hover:border-white/25 flex items-center justify-between text-left min-h-[44px]">
+            <div>
+              <div class="text-sm font-semibold text-white">${p.name}</div>
+              <div class="text-xs text-zinc-400">${p.followers} • ${p.delta}</div>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-full ${p.connected ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-zinc-400'}">
+              ${p.connected ? 'Connected' : 'Connect'}
+            </span>
+          </button>
+        `).join('');
+      }
+
+      function bindPointerGlow() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        document.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'touch') return;
+          const card = e.target.closest('.hover-glow');
+          document.querySelectorAll('.hover-glow.is-active').forEach((el) => {
+            if (el !== card) {
+              el.classList.remove('is-active');
+              el.style.setProperty('--tilt-x', '0deg');
+              el.style.setProperty('--tilt-y', '0deg');
+            }
+          });
+          if (!card) return;
+          const rect = card.getBoundingClientRect();
+          const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+          const y = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+          const nx = x / rect.width - 0.5;
+          const ny = y / rect.height - 0.5;
+          card.classList.add('is-active');
+          card.style.setProperty('--mx', `${x.toFixed(1)}px`);
+          card.style.setProperty('--my', `${y.toFixed(1)}px`);
+          card.style.setProperty('--tilt-x', `${(-ny * 4.5).toFixed(2)}deg`);
+          card.style.setProperty('--tilt-y', `${(nx * 4.5).toFixed(2)}deg`);
+        }, { passive: true });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        renderApp();
+        bindPointerGlow();
+
+        // Delegated Click Handlers
+        document.addEventListener('click', (e) => {
+          const switchBtn = e.target.closest('[data-action="switch-view"]');
+          if (switchBtn) {
+            state.view = switchBtn.dataset.view || 'app';
+            renderApp();
+            return;
+          }
+
+          const currBtn = e.target.closest('[data-action="set-currency"]');
+          if (currBtn) {
+            state.currency = currBtn.dataset.currency || 'USD';
+            renderApp();
+            return;
+          }
+
+          const tfBtn = e.target.closest('[data-action="set-timeframe"]');
+          if (tfBtn) {
+            state.timeframe = tfBtn.dataset.tf || 'This week';
+            state.selectedDot = null;
+            renderApp();
+            return;
+          }
+
+          const stepTfBtn = e.target.closest('[data-action="step-timeframe"]');
+          if (stepTfBtn) {
+            const dir = Number(stepTfBtn.dataset.dir || 1);
+            const idx = TIMEFRAMES.indexOf(state.timeframe);
+            state.timeframe = TIMEFRAMES[(idx + dir + TIMEFRAMES.length) % TIMEFRAMES.length];
+            state.selectedDot = null;
+            renderApp();
+            return;
+          }
+
+          const dotBtn = e.target.closest('[data-dot-idx]');
+          if (dotBtn) {
+            const idx = Number(dotBtn.dataset.dotIdx);
+            state.selectedDot = state.selectedDot === idx ? null : idx;
+            const m = getMetrics();
+            const linked = state.deals.find((_, dIdx) => ((dIdx * 5 + 2) % 32) === idx);
+            setText(
+              'app-matrix-caption',
+              linked
+                ? `Slot #${idx + 1}: ${linked.brand} (${linked.stage}) • ${formatMoney(linked.amountUSD, 0)}`
+                : `Slot #${idx + 1} (${state.timeframe}): ${formatMoney(m.activeBalanceUSD / 20, 0)} ${state.ledgerType}`
+            );
+            renderApp();
+            return;
+          }
+
+          const openChBtn = e.target.closest('[data-open-channel]');
+          if (openChBtn) {
+            state.attrChannel = openChBtn.dataset.openChannel || 'All';
+            state.view = 'attribution';
+            renderApp();
+            return;
+          }
+
+          const stagePill = e.target.closest('[data-stage-filter]');
+          if (stagePill) {
+            state.studioStageFilter = stagePill.dataset.stageFilter || 'all';
+            renderApp();
+            return;
+          }
+
+          const selectDealBtn = e.target.closest('[data-select-deal]');
+          if (selectDealBtn) {
+            state.selectedDealId = selectDealBtn.dataset.selectDeal;
+            renderApp();
+            return;
+          }
+
+          const delivBtn = e.target.closest('[data-toggle-deliv]');
+          if (delivBtn) {
+            const [dealId, delivId] = delivBtn.dataset.toggleDeliv.split(':');
+            const deal = state.deals.find((d) => d.id === dealId);
+            const item = deal && deal.deliverables.find((x) => x.id === delivId);
+            if (item) item.done = !item.done;
+            renderApp();
+            return;
+          }
+
+          const msBtn = e.target.closest('[data-toggle-ms]');
+          if (msBtn) {
+            const [dealId, msId] = msBtn.dataset.toggleMs.split(':');
+            const deal = state.deals.find((d) => d.id === dealId);
+            const ms = deal && deal.milestones.find((x) => x.id === msId);
+            if (ms) {
+              const order = ['scheduled', 'invoiced', 'paid'];
+              ms.status = order[(order.indexOf(ms.status) + 1) % order.length];
+            }
+            renderApp();
+            return;
+          }
+
+          const settleBtn = e.target.closest('[data-settle-deal]');
+          if (settleBtn) {
+            const deal = state.deals.find((d) => d.id === settleBtn.dataset.settleDeal);
+            if (deal) {
+              deal.stage = 'settled';
+              deal.milestones.forEach((ms) => { ms.status = 'paid'; });
+              renderApp();
+            }
+            return;
+          }
+
+          const attrChBtn = e.target.closest('[data-attr-channel]');
+          if (attrChBtn) {
+            state.attrChannel = attrChBtn.dataset.attrChannel || 'All';
+            renderApp();
+            return;
+          }
+
+          const jumpStudioBtn = e.target.closest('[data-jump-studio]');
+          if (jumpStudioBtn) {
+            state.selectedDealId = jumpStudioBtn.dataset.jumpStudio;
+            state.studioStageFilter = 'all';
+            state.view = 'studio';
+            renderApp();
+            return;
+          }
+
+          const presetTaxBtn = e.target.closest('[data-action="preset-tax"]');
+          if (presetTaxBtn) {
+            state.taxPct = Number(presetTaxBtn.dataset.val || 20);
+            openDrawerModal('tax');
+            renderApp();
+            return;
+          }
+
+          const presetMgrBtn = e.target.closest('[data-action="preset-mgr"]');
+          if (presetMgrBtn) {
+            state.mgrPct = Number(presetMgrBtn.dataset.val || 10);
+            openDrawerModal('tax');
+            renderApp();
+            return;
+          }
+
+          const togglePlatBtn = e.target.closest('[data-toggle-platform]');
+          if (togglePlatBtn) {
+            const p = state.platforms[Number(togglePlatBtn.dataset.togglePlatform)];
+            if (p) {
+              const connectedCount = state.platforms.filter((x) => x.connected).length;
+              if (!p.connected || connectedCount > 1) p.connected = !p.connected;
+              renderPlatformsModal();
+              renderApp();
+            }
+          }
+        });
+
+        // Hover readout on Attribution 12-week chart
+        document.addEventListener('mouseover', (e) => {
+          const wk = e.target.closest('[data-week-info]');
+          if (wk) setText('attr-chart-readout', wk.dataset.weekInfo);
+        });
+
+        // Change stage dropdown inside Studio
+        document.addEventListener('change', (e) => {
+          const sel = e.target.closest('[data-change-stage]');
+          if (sel) {
+            const deal = state.deals.find((d) => d.id === sel.dataset.changeStage);
+            if (deal) {
+              deal.stage = sel.value;
+              renderApp();
+            }
+          }
+        });
+
+        // Direct Element Listeners
+        const bindClick = (id, fn) => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('click', fn);
+        };
+
+        bindClick('btn-privacy-mask', () => {
+          state.privacyMasked = !state.privacyMasked;
+          renderApp();
+        });
+
+        bindClick('btn-dismiss-toast', (e) => {
+          e.stopPropagation();
+          const toast = document.getElementById('weekly-alert-toast');
+          const reopen = document.getElementById('btn-reopen-toast');
+          if (toast) toast.classList.add('hidden');
+          if (reopen) reopen.classList.remove('hidden');
+        });
+
+        bindClick('btn-reopen-toast', () => {
+          const toast = document.getElementById('weekly-alert-toast');
+          const reopen = document.getElementById('btn-reopen-toast');
+          if (toast) toast.classList.remove('hidden');
+          if (reopen) reopen.classList.add('hidden');
+        });
+
+        bindClick('btn-mode-income', () => { state.ledgerType = 'income'; renderApp(); });
+        bindClick('btn-mode-expenses', () => { state.ledgerType = 'expenses'; renderApp(); });
+
+        bindClick('btn-prev-upcoming', () => {
+          const pool = getMetrics().upcomingDeals;
+          if (pool.length) {
+            state.upcomingIndex = (state.upcomingIndex - 1 + pool.length) % pool.length;
+            renderApp();
+          }
+        });
+
+        bindClick('btn-next-upcoming', () => {
+          const pool = getMetrics().upcomingDeals;
+          if (pool.length) {
+            state.upcomingIndex = (state.upcomingIndex + 1) % pool.length;
+            renderApp();
+          }
+        });
+
+        bindClick('btn-inspect-upcoming-studio', () => {
+          const pool = getMetrics().upcomingDeals;
+          if (pool.length) {
+            state.selectedDealId = pool[state.upcomingIndex % pool.length].id;
+            state.studioStageFilter = 'all';
+          }
+          state.view = 'studio';
+          renderApp();
+        });
+
+        // Transfer Modal
+        bindClick('btn-open-transfer', () => {
+          const m = getMetrics();
+          setText('transfer-available-val', formatMoney(m.netUSD, 2));
+          setText('transfer-curr-label', state.currency);
+          const msg = document.getElementById('transfer-status-msg');
+          if (msg) msg.classList.add('hidden');
+          const modal = document.getElementById('modal-transfer');
+          if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+        });
+
+        bindClick('btn-close-transfer', () => {
+          const modal = document.getElementById('modal-transfer');
+          if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        });
+
+        const formTransfer = document.getElementById('form-transfer');
+        if (formTransfer) {
+          formTransfer.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const inp = document.getElementById('input-transfer-amount');
+            const rail = document.getElementById('select-transfer-rail');
+            const msg = document.getElementById('transfer-status-msg');
+            const rawAmt = Number(inp ? inp.value : 0);
+            if (rawAmt <= 0) return;
+            const cfg = FX[state.currency] || FX.USD;
+            const usdEquivalent = rawAmt / cfg.rate;
+            state.transferOffsetUSD += usdEquivalent;
+            renderApp();
+            const m = getMetrics();
+            setText('transfer-available-val', formatMoney(m.netUSD, 2));
+            if (msg) {
+              msg.textContent = `Transferred ${cfg.symbol}${rawAmt.toLocaleString('en-US')} via ${rail ? rail.value : 'Instant Rail'}.`;
+              msg.classList.remove('hidden');
+            }
+          });
+        }
+
+        // Drawer Modal (New Brand Deal & Tax Vault)
+        bindClick('btn-open-new-deal', () => openDrawerModal('deal'));
+        bindClick('btn-studio-new-deal', () => openDrawerModal('deal'));
+        bindClick('btn-open-tax-vault', () => openDrawerModal('tax'));
+        bindClick('btn-studio-tax', () => openDrawerModal('tax'));
+        bindClick('card-strip-tax', () => openDrawerModal('tax'));
+        bindClick('card-strip-mgr', () => openDrawerModal('tax'));
+        bindClick('card-strip-pipe', () => openDrawerModal('deal'));
+        bindClick('drawer-tab-deal', () => openDrawerModal('deal'));
+        bindClick('drawer-tab-tax', () => openDrawerModal('tax'));
+
+        bindClick('btn-close-drawer', () => {
+          const modal = document.getElementById('modal-drawer');
+          if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        });
+
+        const formNewDeal = document.getElementById('form-new-deal');
+        if (formNewDeal) {
+          formNewDeal.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const brand = (document.getElementById('deal-brand-input')?.value || '').trim();
+            const amountUSD = Number(document.getElementById('deal-amount-input')?.value || 0);
+            const stage = document.getElementById('deal-stage-select')?.value || 'invoiced';
+            const terms = document.getElementById('deal-terms-select')?.value || 'Net 30';
+            const channel = document.getElementById('deal-channel-select')?.value || 'YouTube';
+            const payoutDate = document.getElementById('deal-date-input')?.value || '2026-07-18';
+            if (!brand || amountUSD <= 0) return;
+
+            const newId = `deal-${Date.now()}`;
+            state.deals.unshift({
+              id: newId,
+              invoiceNo: `INV-2026-0${Math.floor(88 + Math.random() * 11)}`,
+              brand,
+              campaign: `${channel} Creator Sponsorship`,
+              amountUSD,
+              stage,
+              terms,
+              payoutDate,
+              channel,
+              views: '240K',
+              deliverables: [
+                { id: `${newId}-1`, label: `Primary ${channel} Sponsored Integration`, done: stage !== 'pitch' },
+                { id: `${newId}-2`, label: '30-Day Link & Usage Attribution', done: stage === 'settled' }
+              ],
+              milestones: [
+                { id: `${newId}-m1`, label: `100% ${terms} Settlement`, pct: 100, status: stage === 'settled' ? 'paid' : 'scheduled' }
+              ]
+            });
+
+            state.selectedDealId = newId;
+            state.upcomingIndex = 0;
+            formNewDeal.reset();
+            const modal = document.getElementById('modal-drawer');
+            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+            renderApp();
+          });
+        }
+
+        // Tax & Manager Sliders (Drawer + Landing Simulator)
+        const handleTaxSlider = (val) => {
+          state.taxPct = Math.max(0, Math.min(40, Number(val) || 0));
+          const m = getMetrics();
+          setText('drawer-tax-pct', `${state.taxPct}%`);
+          setText('drawer-tax-slider-label', `${state.taxPct}%`);
+          setText('drawer-tax-val', formatMoney(m.taxUSD, 2));
+          renderApp();
+        };
+
+        const handleMgrSlider = (val) => {
+          state.mgrPct = Math.max(0, Math.min(25, Number(val) || 0));
+          const m = getMetrics();
+          setText('drawer-mgr-pct', `${state.mgrPct}%`);
+          setText('drawer-mgr-slider-label', `${state.mgrPct}%`);
+          setText('drawer-mgr-val', formatMoney(m.mgrUSD, 2));
+          renderApp();
+        };
+
+        const drawerTaxSlider = document.getElementById('drawer-slider-tax');
+        const drawerMgrSlider = document.getElementById('drawer-slider-mgr');
+        const landTaxSlider = document.getElementById('land-slider-tax');
+        const landMgrSlider = document.getElementById('land-slider-mgr');
+
+        if (drawerTaxSlider) drawerTaxSlider.addEventListener('input', (e) => handleTaxSlider(e.target.value));
+        if (drawerMgrSlider) drawerMgrSlider.addEventListener('input', (e) => handleMgrSlider(e.target.value));
+        if (landTaxSlider) landTaxSlider.addEventListener('input', (e) => handleTaxSlider(e.target.value));
+        if (landMgrSlider) landMgrSlider.addEventListener('input', (e) => handleMgrSlider(e.target.value));
+
+        // Platforms Modal
+        bindClick('btn-toggle-platforms', () => {
+          renderPlatformsModal();
+          const modal = document.getElementById('modal-platforms');
+          if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+        });
+
+        bindClick('btn-close-platforms', () => {
+          const modal = document.getElementById('modal-platforms');
+          if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
